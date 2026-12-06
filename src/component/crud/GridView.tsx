@@ -69,23 +69,25 @@ const GridView = ({
                                         data?.sort?.[column.field] !== undefined && (
                                             <Link
                                                 onClick={(event) => {
+                                                    const direction = data?.sort?.[column.field];
+                                                    let nextDirection = "ASC";
+                                                    if (direction === "ASC") {
+                                                        nextDirection = "DESC";
+                                                    } else if (direction === "DESC") {
+                                                        nextDirection = "";
+                                                    }
+
                                                     return (
-                                                        onClick &&
-                                                        onClick(
+                                                        onClick?.(
                                                             {
                                                                 ...currentActionRequest,
                                                                 query: {
                                                                     ...currentActionRequest.query,
                                                                     sort: {
-                                                                        [column.field]: data?.sort[
-                                                                            column.field
-                                                                        ]
-                                                                            ? data?.sort[
-                                                                                  column.field
-                                                                              ] === "ASC"
-                                                                                ? "DESC"
-                                                                                : ""
-                                                                            : "ASC"
+                                                                        ...Object.fromEntries(
+                                                                            Object.entries(data?.sort ?? {}).filter(([, direction]) => Boolean(direction))
+                                                                        ),
+                                                                        [column.field]: nextDirection
                                                                     }
                                                                 }
                                                             },

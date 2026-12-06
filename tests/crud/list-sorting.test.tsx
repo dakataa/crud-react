@@ -1,6 +1,6 @@
 import React, { createRef, useState } from "react";
 import Requester from "@dakataa/requester";
-import { act, cleanup, render, waitFor } from "@testing-library/react";
+import { act, cleanup, render, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { ConfigProvider } from "@crud-react/context/ConfigContext.tsx";
@@ -155,6 +155,68 @@ it.each([
             expect(rows).toEqual(direction === "ASC" ? ["Alpha", "Zulu"] : ["Zulu", "Alpha"]);
             expect(mocks.click).toHaveBeenCalledTimes(index + 1);
             expect(mocks.fetch).toHaveBeenCalledTimes(initialCalls + index + 1);
+        }
+    }
+);
+
+it.each([false, true])(
+    "keeps other columns sorted when changing or clearing a column (embedded=%s)",
+    async (embedded) => {
+        const user = userEvent.setup();
+        mocks.embedded = embedded;
+        mocks.fetch.mockImplementation(async ({ url }: { url: string }) => {
+            const { searchParams } = new URL(url, window.location.origin);
+
+            return {
+                response: { status: 200, redirected: false },
+                data: {
+                    entity: {
+                        columns: [
+                            { field: "name", label: "Name", visible: true, sortable: true },
+                            { field: "date", label: "Date", visible: true, sortable: true }
+                        ],
+                        data: { items: [{ name: "Alpha", date: "2026-01-01" }] }
+                    },
+                    sort: {
+                        name: searchParams.get("sort[name]") || null,
+                        date: searchParams.get("sort[date]") || null
+                    }
+                }
+            };
+        });
+
+        const screen = render(
+            <ConfigProvider config={{}}>
+                <ActionProvider>
+                    <CurrentActionCollectionProvider>
+                        <CrudLoader />
+                    </CurrentActionCollectionProvider>
+                </ActionProvider>
+            </ConfigProvider>
+        );
+        await screen.findByRole("columnheader", { name: /Name/ });
+
+        const steps = [
+            { column: /Name/, name: "ASC", date: null },
+            { column: /Date/, name: "ASC", date: "ASC" },
+            { column: /Name/, name: "DESC", date: "ASC" },
+            { column: /Name/, name: "", date: "ASC" },
+            { column: /Date/, name: null, date: "DESC" }
+        ];
+
+        for (const { column, name, date } of steps) {
+            const header = screen.getByRole("columnheader", { name: column });
+            const beforeClick = mocks.fetch.mock.calls.length;
+
+            await user.click(within(header).getByRole("link"));
+
+            await waitFor(() => {
+                expect(mocks.fetch).toHaveBeenCalledTimes(beforeClick + 1);
+                const request = mocks.fetch.mock.lastCall![0];
+                const { searchParams } = new URL(request.url, window.location.origin);
+                expect(searchParams.get("sort[name]")).toBe(name);
+                expect(searchParams.get("sort[date]")).toBe(date);
+            });
         }
     }
 );
