@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### What's new
+
+- **Check granted actions.** `IsActionGranted` renders its children only when the
+  current list or view response grants the named action. `useActionGranted()` gives
+  the same check as `isActionGranted(name)` for building action lists. Both read
+  `action` from the nearest data provider, so the result follows the backend's
+  authorization for that response.
+
 ## 2.1.0 — 2026-11-27
 
 ### What's new

@@ -86,6 +86,10 @@ export {
     default as IsListItemActionGranted,
     useListItemActionGranted
 } from "./component/crud/IsListItemActionGranted.tsx";
+export {
+    default as IsActionGranted,
+    useActionGranted
+} from "./component/crud/IsActionGranted.tsx";
 
 // Form
 export { choiceToken, choiceList, selectionTokens } from "./component/form/formChoices.ts";
