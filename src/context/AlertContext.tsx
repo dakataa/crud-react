@@ -76,15 +76,12 @@ type AnimationData = Record<string, unknown>;
 
 export function AlertProvider({ children }: PropsWithChildren) {
     const [alert, setAlert] = useState<AlertConfigType>();
+    const [alertKey, setAlertKey] = useState(0);
 
-    const updates = useRef(0);
+    const generation = useRef(0);
     const modalRef = useRef<ModalRefType>(undefined);
     const closeTimeout = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
     const [animationData, setAnimationData] = useState<AnimationData | null>(null);
-
-    useEffect(() => {
-        updates.current += 1;
-    }, [alert]);
 
     useEffect(() => {
         return () => {
@@ -102,7 +99,14 @@ export function AlertProvider({ children }: PropsWithChildren) {
         setAlert(undefined);
     };
 
+    const resetIfCurrent = (closingGeneration: number) => {
+        if (generation.current === closingGeneration) {
+            reset();
+        }
+    };
+
     const open = (config?: AlertConfigOptionalType): void => {
+        generation.current += 1;
         clearTimeout(closeTimeout.current);
 
         const alertConfig = {
@@ -151,17 +155,26 @@ export function AlertProvider({ children }: PropsWithChildren) {
             alertConfig.timeout !== 0 &&
             (alertConfig.timeoutProgress || (alertConfig.timeout ?? 0) > 0)
         ) {
+            const closingGeneration = generation.current;
             closeTimeout.current = setTimeout(() => {
-                modalRef.current?.close().finally(reset);
+                modalRef.current?.close().finally(() => resetIfCurrent(closingGeneration));
             }, alertConfig.timeout || 5000);
         }
 
-        if (modalRef.current?.isOpen()) {
-            modalRef.current?.close().finally(() => {
-                setAlert(alertConfig);
-            });
-        } else {
+        const openGeneration = generation.current;
+        const show = () => {
+            if (generation.current !== openGeneration) {
+                return;
+            }
+
+            setAlertKey(openGeneration);
             setAlert(alertConfig);
+        };
+
+        if (modalRef.current?.isOpen()) {
+            modalRef.current?.close().finally(show);
+        } else {
+            show();
         }
     };
 
@@ -173,15 +186,16 @@ export function AlertProvider({ children }: PropsWithChildren) {
             isDenied: action === "deny"
         };
 
+        const closingGeneration = generation.current;
         alert?.onResult?.(result);
-        modalRef.current?.close().then(reset);
+        modalRef.current?.close().then(() => resetIfCurrent(closingGeneration));
     };
 
     return (
         <AlertContext.Provider value={{ open }}>
             {alert && (
                 <Modal
-                    key={updates.current}
+                    key={alertKey}
                     size={alert.size as Size}
                     className={"modal-alert"}
                     animation={alert.animation}

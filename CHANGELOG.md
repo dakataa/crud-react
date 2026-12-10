@@ -10,6 +10,13 @@
   `action` from the nearest data provider, so the result follows the backend's
   authorization for that response.
 
+### Fixes
+
+- An alert opened while the previous alert is closing now appears. Before, an alert
+  opened from an async `onResult`, for example to report the result of a request,
+  stayed hidden.
+- Alerts opened over a modal now dim the modal behind them, and the alert stays on top.
+
 ## 2.1.0 — 2026-11-27
 
 ### What's new

@@ -24,13 +24,12 @@
     --animation-timeout-progress: 1s;
     --modal-alert-vertical-gutter: 1.5rem;
     --modal-alert-icon-size: 92px;
-    --bs-modal-zindex: 1150;
 
     transition: var(--animation-transition);
     transform: var(--animation-transform);
 
-    + .modal-backdrop {
-        --bs-backdrop-zindex: 1100;
+    &.modal {
+        --bs-modal-zindex: 1150;
     }
 
     &.show {
@@ -61,6 +60,10 @@
         position: absolute;
         bottom: 0;
     }
+}
+
+.modal-backdrop:has(+ .modal-alert) {
+    --bs-backdrop-zindex: 1100;
 }
 
 @keyframes animation-progress {
