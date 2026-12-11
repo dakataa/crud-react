@@ -9,13 +9,25 @@
   the same check as `isActionGranted(name)` for building action lists. Both read
   `action` from the nearest data provider, so the result follows the backend's
   authorization for that response.
+- **Money without trailing zeros.** `Money` accepts `maxPrecision` to show more
+  decimals only when the amount has them. For example, `precision={2} maxPrecision={4}`
+  shows `1.5` as `$1.50` and `1.2345` as `$1.2345`. Without `maxPrecision`, amounts
+  are shown with exactly `precision` decimals.
 
 ### Fixes
 
+- Changing the sort on one grid column keeps the sorting on other columns. Before,
+  clicking a column header dropped every other column's sort.
 - An alert opened while the previous alert is closing now appears. Before, an alert
   opened from an async `onResult`, for example to report the result of a request,
   stayed hidden.
 - Alerts opened over a modal now dim the modal behind them, and the alert stays on top.
+
+### Compatibility
+
+- `Money` with a `precision` lower than the currency's usual decimals now rounds to
+  `precision`. Before, `precision={0}` still showed up to the currency's decimals, for
+  example `1.5` as `$1.5`; now it shows `$2`. Add `maxPrecision` to keep the old output.
 
 ## 2.1.0 — 2026-11-27
 
