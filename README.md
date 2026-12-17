@@ -163,6 +163,7 @@ type Config = {
     options?: {
         HTMLTableElement: React.HTMLAttributes<HTMLTableElement>;
         GridView: React.HTMLAttributes<HTMLDivElement>;
+        AutoView?: { breakpoint?: "sm" | "md" | "lg" | "xl" | "xxl" | number };
     };
 };
 ```
@@ -178,6 +179,9 @@ type Config = {
 - `link.path`: lets you force `CrudLoader` to resolve a custom path instead of `location.pathname + location.search`
 - `options.HTMLTableElement`: default props for generated tables
 - `options.GridView`: default props for the `GridView` wrapper
+- `options.AutoView.breakpoint`: width from which `AutoView` shows the table, as a Bootstrap breakpoint name or in pixels. Default: `"md"`.
+
+A nested `ConfigProvider` merges `options` per component: setting `options.AutoView` keeps the parent's `options.GridView` and `options.HTMLTableElement`.
 
 Connect your translation library once when configuring `Crud`. Forms can then pass translation keys directly:
 
@@ -746,6 +750,49 @@ Default add/edit view with built-in success and error handling.
 ### `GridView`
 
 Bootstrap table renderer used by the default list template. Can be customized with `config.options` or component props.
+
+### `AutoView`
+
+Shows the list as a table (`GridView`) from a breakpoint up and as a list of items
+(`ListView`) below it, for example on phones. Only one of them is rendered at a time,
+and the view switches when the window is resized. `List` keeps using `GridView`; put
+`AutoView` in the lists that should change on small screens:
+
+```tsx
+<List>
+    <Extend name={"content"}>
+        <AutoView itemView={<PropertyItem />} />
+        <Paginator />
+    </Extend>
+</List>
+```
+
+- `breakpoint`: Bootstrap breakpoint name (`"sm"`, `"md"`, `"lg"`, `"xl"`, `"xxl"`) or a
+  width in pixels. Overrides `config.options.AutoView.breakpoint`; the default is `"md"`.
+  `0` always shows the table.
+- `itemView`, `emptyView`: passed to `ListView`. The item view reads its row with
+  `UseListItem()` and the actions with `UseList().objectActions`.
+- Other props are passed to `GridView`.
+
+`useMediaQuery(query)` is exported for other layouts that depend on the window width.
+
+### `SortView`
+
+Dropdown for sorting a list by its sortable columns, for layouts without column
+headers such as `ListView`. Each field can be sorted up or down, and pressing the
+active direction again removes it. Several fields can be sorted at once; the fields
+are listed in column order, which is the order the backend applies them in. `Clear`
+removes all sorting. `List` has an empty `sort` block next to the filter for it:
+
+```tsx
+<Extend name={"sort"}>
+    <SortView />
+</Extend>
+```
+
+`SortView` renders nothing when the list has no sortable fields. `useSort()` gives the
+same fields and the `set`, `toggle` and `clear` functions for a custom sort control;
+`GridView` uses it for its column headers.
 
 ### `DynamicView`
 

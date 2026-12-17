@@ -120,6 +120,7 @@ const ListInner = AsTemplate(
                                     </div>
                                 )}
                             </Block>
+                            <Block name={"sort"} />
                             {results?.form?.filter?.view && (
                                 <Block name={"filter"}>
                                     <div className={"btn-group"}>

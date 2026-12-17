@@ -2,7 +2,7 @@ import React, { createRef, useState } from "react";
 import Requester from "@dakataa/requester";
 import { act, cleanup, render, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ConfigProvider } from "@crud-react/context/ConfigContext.tsx";
 import { ActionProvider } from "@crud-react/context/ActionContext.tsx";
 import CrudLoader, {
@@ -16,12 +16,14 @@ import { DataProvider } from "@crud-react/context/GetData.tsx";
 import GridView from "@crud-react/component/crud/GridView.tsx";
 import List from "@crud-react/component/crud/List.tsx";
 import Link from "@crud-react/component/Link.tsx";
+import SortView from "@crud-react/component/crud/sort/SortView.tsx";
 
 const mocks = vi.hoisted(() => ({
     fetch: vi.fn(),
     get: vi.fn(),
     click: vi.fn(),
-    embedded: false
+    embedded: false,
+    sortView: false
 }));
 
 vi.mock("@crud-react/Crud.tsx", () => ({
@@ -39,7 +41,18 @@ vi.mock("@crud-react/context/AlertContext.tsx", () => ({
 }));
 
 function TestList() {
-    return <List embedded={mocks.embedded} onAction={mocks.click} title={<State />} />;
+    return (
+        <List
+            embedded={mocks.embedded}
+            onAction={mocks.click}
+            title={
+                <>
+                    <State />
+                    {mocks.sortView && <SortView />}
+                </>
+            }
+        />
+    );
 }
 
 function State() {
@@ -89,6 +102,7 @@ beforeEach(() => {
     mocks.fetch.mockReset();
     mocks.get.mockReset();
     mocks.click.mockReset();
+    mocks.sortView = false;
     window.history.replaceState(null, "", "/items");
     sessionStorage.setItem(
         "actions",
@@ -350,4 +364,123 @@ it("preserves sorting on refresh and replaces it only when incoming action props
     const changed = new URL(mocks.fetch.mock.lastCall![0].url, window.location.origin);
     expect(changed.searchParams.get("filter[property_Id]")).toBe("99");
     expect(changed.searchParams.has("sort[name]")).toBe(false);
+});
+
+const mockTwoSortableColumns = () =>
+    mocks.fetch.mockImplementation(async ({ url }: { url: string }) => {
+        const { searchParams } = new URL(url, window.location.origin);
+
+        return {
+            response: { status: 200, redirected: false },
+            data: {
+                entity: {
+                    columns: [
+                        { field: "name", label: "Name", visible: true, sortable: true },
+                        { field: "status", label: "Status", visible: true, sortable: false },
+                        { field: "date", label: "Date", visible: true, sortable: true }
+                    ],
+                    data: { items: [{ name: "Alpha", status: "new", date: "2026-01-01" }] }
+                },
+                sort: {
+                    name: searchParams.get("sort[name]") || null,
+                    date: searchParams.get("sort[date]") || null
+                }
+            }
+        };
+    });
+
+const renderCrud = () =>
+    render(
+        <ConfigProvider config={{}}>
+            <ActionProvider>
+                <CurrentActionCollectionProvider>
+                    <CrudLoader />
+                </CurrentActionCollectionProvider>
+            </ActionProvider>
+        </ConfigProvider>
+    );
+
+describe("SortView", () => {
+    it.each([false, true])(
+        "sorts by several fields, clears one and clears all (embedded=%s)",
+        async (embedded) => {
+            const user = userEvent.setup();
+            mocks.embedded = embedded;
+            mocks.sortView = true;
+            mockTwoSortableColumns();
+            const screen = renderCrud();
+            await screen.findByRole("button", { name: "Name, Ascending" });
+
+            const fieldOrder = Array.from(
+                screen.container.querySelectorAll(".sort [role=group]"),
+                (group) => group.getAttribute("aria-label")
+            );
+            expect(fieldOrder).toEqual(["Name", "Date"]);
+
+            const steps = [
+                { button: "Name, Ascending", name: "ASC", date: null, count: "1" },
+                { button: "Date, Descending", name: "ASC", date: "DESC", count: "2" },
+                { button: "Name, Ascending", name: "", date: "DESC", count: "1" },
+                { button: "Clear", name: null, date: "", count: null }
+            ];
+
+            for (const { button, name, date, count } of steps) {
+                const beforeClick = mocks.fetch.mock.calls.length;
+
+                await user.click(screen.getByRole("button", { name: button }));
+
+                await waitFor(() => {
+                    expect(mocks.fetch).toHaveBeenCalledTimes(beforeClick + 1);
+                    const request = mocks.fetch.mock.lastCall![0];
+                    const { searchParams } = new URL(request.url, window.location.origin);
+                    expect(searchParams.get("sort[name]")).toBe(name);
+                    expect(searchParams.get("sort[date]")).toBe(date);
+                });
+                await waitFor(() =>
+                    expect(screen.container.querySelector(".badge")?.textContent ?? null).toBe(
+                        count
+                    )
+                );
+            }
+        }
+    );
+
+    it("marks the active direction of each field", async () => {
+        const user = userEvent.setup();
+        mocks.sortView = true;
+        mockTwoSortableColumns();
+        const screen = renderCrud();
+        const ascending = await screen.findByRole("button", { name: "Date, Ascending" });
+        expect(ascending.getAttribute("aria-pressed")).toBe("false");
+
+        await user.click(ascending);
+
+        await waitFor(() =>
+            expect(
+                screen.getByRole("button", { name: "Date, Ascending" }).getAttribute("aria-pressed")
+            ).toBe("true")
+        );
+        expect(
+            screen.getByRole("button", { name: "Date, Descending" }).getAttribute("aria-pressed")
+        ).toBe("false");
+        expect(screen.getByRole("button", { name: "Clear" }).hasAttribute("disabled")).toBe(false);
+    });
+
+    it("renders nothing when the list has no sortable fields", async () => {
+        mocks.sortView = true;
+        mocks.fetch.mockResolvedValue({
+            response: { status: 200, redirected: false },
+            data: {
+                entity: {
+                    columns: [{ field: "name", label: "Name", visible: true, sortable: false }],
+                    data: { items: [{ name: "Alpha" }] }
+                },
+                sort: {}
+            }
+        });
+        const screen = renderCrud();
+        await screen.findByTestId("sort");
+
+        expect(screen.queryByRole("button", { name: "Sort" })).toBeNull();
+    });
 });

@@ -18,6 +18,11 @@ export { default as List, ListInner, WithListProvider } from "./component/crud/L
 export { default as GridView } from "./component/crud/GridView.tsx";
 export { default as ListView } from "./component/crud/ListView.tsx";
 export { default as ListItem } from "./component/crud/ListItem.tsx";
+export { default as AutoView } from "./component/crud/AutoView.tsx";
+export type { AutoViewType } from "./component/crud/AutoView.tsx";
+export { default as SortView } from "./component/crud/sort/SortView.tsx";
+export { useSort } from "./component/crud/sort/useSort.ts";
+export type { SortDirection, SortField } from "./component/crud/sort/useSort.ts";
 export { default as Paginator } from "./component/crud/Paginator.tsx";
 export { UseList, ListProvider } from "./context/ListContext.tsx";
 export { UseListItem, ListItemProvider } from "./context/ListItemContext.tsx";
@@ -86,10 +91,7 @@ export {
     default as IsListItemActionGranted,
     useListItemActionGranted
 } from "./component/crud/IsListItemActionGranted.tsx";
-export {
-    default as IsActionGranted,
-    useActionGranted
-} from "./component/crud/IsActionGranted.tsx";
+export { default as IsActionGranted, useActionGranted } from "./component/crud/IsActionGranted.tsx";
 
 // Form
 export { choiceToken, choiceList, selectionTokens } from "./component/form/formChoices.ts";
@@ -173,6 +175,8 @@ export { default as Money } from "./component/Money.tsx";
 export { default as Dropdown, DropdownContent, DropdownButton } from "./component/Dropdown";
 
 export { maskEmail, capitalize, titlize } from "./helper/StringUtils.tsx";
+export { useMediaQuery, resolveBreakpoint, breakpoints } from "./helper/MediaQuery.ts";
+export type { Breakpoint } from "./helper/MediaQuery.ts";
 export { normalizePathPrefix, addPathPrefix, removePathPrefix } from "./helper/PathUtils.ts";
 
 // Lottie

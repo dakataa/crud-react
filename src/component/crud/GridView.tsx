@@ -8,7 +8,7 @@ import ItemLabel from '@crud-react/component/crud/ItemLabel.tsx';
 import { ListItemProvider } from '@crud-react/context/ListItemContext.tsx';
 import ItemActions from '@crud-react/component/crud/ItemActions.tsx';
 import { UseList } from '@crud-react/context/ListContext.tsx';
-import { UseCurrentActionRequest } from '@crud-react/component/crud/CrudLoader.tsx';
+import { useSort } from '@crud-react/component/crud/sort/useSort.ts';
 import { UseConfig } from '@crud-react/context/ConfigContext.tsx';
 
 type GridViewHeaderColumnAttributes = {
@@ -41,8 +41,8 @@ const GridView = ({
     tableOptions,
     ...HTMLAttributes
 }: GridViewType & HTMLAttributes<HTMLDivElement>) => {
-    const { columns, primaryColumn, objectActions, columnsTotal, items, data, onClick } = UseList();
-    const { actionRequest: currentActionRequest } = UseCurrentActionRequest();
+    const { columns, primaryColumn, objectActions, columnsTotal, items, data } = UseList();
+    const { toggle } = useSort();
     const { options: configOptions } = UseConfig();
     const GridViewOptions = {
         className: 'table-responsive',
@@ -68,33 +68,7 @@ const GridView = ({
                                     {column.sortable &&
                                         data?.sort?.[column.field] !== undefined && (
                                             <Link
-                                                onClick={(event) => {
-                                                    const direction = data?.sort?.[column.field];
-                                                    let nextDirection = "ASC";
-                                                    if (direction === "ASC") {
-                                                        nextDirection = "DESC";
-                                                    } else if (direction === "DESC") {
-                                                        nextDirection = "";
-                                                    }
-
-                                                    return (
-                                                        onClick?.(
-                                                            {
-                                                                ...currentActionRequest,
-                                                                query: {
-                                                                    ...currentActionRequest.query,
-                                                                    sort: {
-                                                                        ...Object.fromEntries(
-                                                                            Object.entries(data?.sort ?? {}).filter(([, direction]) => Boolean(direction))
-                                                                        ),
-                                                                        [column.field]: nextDirection
-                                                                    }
-                                                                }
-                                                            },
-                                                            event
-                                                        )
-                                                    );
-                                                }}
+                                                onClick={(event) => toggle(column.field, event)}
                                                 className={"btn btn-sm"}
                                                 to={"#"}>
                                                 {data.sort[column.field]

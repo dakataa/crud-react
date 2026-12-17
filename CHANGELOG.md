@@ -13,6 +13,19 @@
   decimals only when the amount has them. For example, `precision={2} maxPrecision={4}`
   shows `1.5` as `$1.50` and `1.2345` as `$1.2345`. Without `maxPrecision`, amounts
   are shown with exactly `precision` decimals.
+- **Close button on alerts.** An alert opened with `allowClose: true` shows an X in
+  its top right corner. The X closes the alert and calls `onResult` with `close: true`,
+  while `isConfirmed` and `isDenied` stay `false`. Alerts without `allowClose` look and
+  behave as before.
+- **Responsive lists.** `AutoView` shows the list as a table from a breakpoint up and
+  as a list of items below it. The breakpoint is `md` by default and can be changed
+  with the `breakpoint` prop or `config.options.AutoView.breakpoint`. `List` still uses
+  `GridView` unless a list puts `AutoView` in its content. `useMediaQuery()` is exported
+  as well.
+- **Sort dropdown.** `SortView` sorts a list by one or more of its sortable fields from
+  a dropdown, for lists shown without column headers. `List` has a new empty `sort`
+  block next to the filter for it. `useSort()` gives the same data and actions for
+  custom controls, and the grid column headers now use it.
 
 ### Fixes
 
@@ -25,6 +38,8 @@
 
 ### Compatibility
 
+- A nested `ConfigProvider` now merges `options` per component. Before, a nested
+  provider that set any `options` replaced all of the parent's options.
 - `Money` with a `precision` lower than the currency's usual decimals now rounds to
   `precision`. Before, `precision={0}` still showed up to the currency's decimals, for
   example `1.5` as `$1.5`; now it shows `$2`. Add `maxPrecision` to keep the old output.

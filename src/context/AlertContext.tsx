@@ -201,7 +201,18 @@ export function AlertProvider({ children }: PropsWithChildren) {
                     animation={alert.animation}
                     open={true}
                     ref={modalRef}>
-                    <Extend name={"header"} />
+                    <Extend name={"header"}>
+                        {alert.allowClose && (
+                            <div className={"modal-header border-0 pb-0"}>
+                                <button
+                                    type={"button"}
+                                    className={"btn-close ms-auto"}
+                                    aria-label={"Close"}
+                                    onClick={() => actionHandler("close")}
+                                />
+                            </div>
+                        )}
+                    </Extend>
                     <Extend name={"footer"} />
                     <Extend name={"content"}>
                         <div className={"d-flex flex-column align-items-center"}>
