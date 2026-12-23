@@ -11,9 +11,11 @@ export default ({to, children, onClick, ...props}: {
     const anchorRef = useRef<HTMLAnchorElement>(null);
     const [clicked, setClicked] = useState(false);
     const {isLoading} = UseDataLoaderIndicator(to?.toString());
+    const isLoadingRef = useRef(isLoading);
+    isLoadingRef.current = isLoading;
 
     const onClickEvent = (event: Event) => {
-        if (isLoading) {
+        if (isLoadingRef.current) {
             event.preventDefault();
             event.stopPropagation();
             return;

@@ -35,6 +35,10 @@
   opened from an async `onResult`, for example to report the result of a request,
   stayed hidden.
 - Alerts opened over a modal now dim the modal behind them, and the alert stays on top.
+- A link can be clicked again after a request to its address finishes. Before, a
+  `Link` rendered while that request was loading kept blocking clicks after the
+  request finished. For example, a page that loads a list could not open the same
+  list from a menu link.
 
 ### Compatibility
 
