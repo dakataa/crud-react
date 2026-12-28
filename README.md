@@ -495,6 +495,7 @@ Useful helpers:
 - `useFormValue(field)`: observe one store value without registering a control
 - `useFormValues(fields)`: observe several values for dependent UI or calculations
 - `choiceToken`, `choiceList`, `selectionTokens`: normalize choices and selection values
+- `FormFieldProvider`: provide a direct child of the current form view by name
 - `FormFieldViewLoader`: render fields from the current schema node
 - `FormGroup`: render the current schema node or one of its direct children
 - `FormRest`: render non-explicitly-rendered fields
@@ -646,6 +647,25 @@ Without `optional`, a missing child throws
 child is missing, it returns `null` if `optional` is set; otherwise it throws
 `Missing Form View for FormField: companyNumber`. Existing fields still render
 normally, including their `required` validation.
+
+### `FormFieldProvider`
+
+`FormFieldProvider` selects a direct child of the current form view by `name` and
+provides it to its content. With `optional`, a missing child hides the whole
+content, including the markup around the field:
+
+```tsx
+<FormFieldProvider name="companyNumber" optional>
+    <div className="col-md-6">
+        <FormGroup />
+    </div>
+</FormFieldProvider>
+```
+
+Without `optional`, a missing child throws
+`Missing Form View for FormFieldProvider: companyNumber`. Names inside the content
+are resolved against the selected child, not its siblings. Use `FormViewProvider`
+with `view` to provide a custom view instead.
 
 ## Hooks and contexts
 

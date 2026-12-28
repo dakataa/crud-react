@@ -30,6 +30,8 @@ export { UseListItem, ListItemProvider } from "./context/ListItemContext.tsx";
 // CRUD Form
 export { default as CrudForm, UseFormView, FormViewProvider } from "./component/crud/form/Form.tsx";
 export type { FormViewContextType, ModifyFormRefType } from "./component/crud/form/Form.tsx";
+export { default as FormFieldProvider } from "./component/crud/form/FormFieldProvider.tsx";
+export type { FormFieldProviderProps } from "./component/crud/form/FormFieldProvider.tsx";
 export { default as FormFieldViewLoader } from "./component/crud/form/FormGroupViewLoader.tsx";
 export { default as FormGroup } from "./component/crud/form/FormGroup.tsx";
 export type { FormGroupProps } from "./component/crud/form/FormGroup.tsx";

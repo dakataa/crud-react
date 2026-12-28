@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### What's new
+
+- **Form fields by name.** `FormFieldProvider` provides a direct child of the current
+  form view to its content by `name`. With `optional`, a missing field hides the
+  markup around it as well. `FormViewProvider` still accepts a custom `view`.
+
 ## 2.2.0 — 2026-12-24
 
 ### What's new
