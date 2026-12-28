@@ -706,6 +706,27 @@ const data = GetDataByAction({
 });
 ```
 
+Pass `actionRequest: null` when there is nothing to load yet, for example until a form
+value is selected. No request is sent and `results` stays `undefined`.
+
+By default the previous results stay visible while a different request loads. With
+`preserve: false` they are cleared as soon as the request changes, so `results` never
+belongs to another record. `refresh()` keeps the current results in both cases.
+
+```tsx
+const { results } = GetDataByAction({
+    actionRequest: propertyId
+        ? { action: { entity: "Property", name: "view" }, parameters: { id: propertyId } }
+        : null,
+    preserve: false
+});
+```
+
+With `throwOnError: false` a failed request is ignored instead of throwing. `onError` is
+still called when provided.
+
+`GetData` accepts `path: null`, `preserve` and `throwOnError` in the same way.
+
 Returned shape:
 
 ```ts

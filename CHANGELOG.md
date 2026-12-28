@@ -7,6 +7,10 @@
 - **Form fields by name.** `FormFieldProvider` provides a direct child of the current
   form view to its content by `name`. With `optional`, a missing field hides the
   markup around it as well. `FormViewProvider` still accepts a custom `view`.
+- **Conditional data loading.** `GetDataByAction` accepts `actionRequest: null` and
+  `GetData` accepts `path: null` when there is nothing to load. With `preserve: false`
+  the previous results are cleared as soon as the request changes, instead of staying
+  until the new ones arrive. The default behavior is unchanged.
 
 ## 2.2.0 — 2026-12-24
 

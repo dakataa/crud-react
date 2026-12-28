@@ -50,10 +50,13 @@ export type GetDataProps = {
     onError?: (error: unknown) => void;
     /** Propagates unhandled errors by default; false suppresses them without a callback. */
     throwOnError?: boolean;
+    /** Keeps the previous results while a different request loads; false clears them. */
+    preserve?: boolean;
 };
 
 export type GetDataByActionRequestProps = GetDataProps & {
-    actionRequest: ActionRequestType;
+    /** `null` loads nothing. */
+    actionRequest: ActionRequestType | null;
 };
 
 export function UseDataProvider(): GetDataType | null {
@@ -67,9 +70,10 @@ const GetData = ({
     bodyType,
     loadOnInit = true,
     onError,
-    throwOnError = true
+    throwOnError = true,
+    preserve = true
 }: GetDataProps & {
-    path: string;
+    path: string | null;
     method?: Method;
     body?: FormData | string | { [key: string]: unknown };
     bodyType?: RequestBodyType;
@@ -79,14 +83,17 @@ const GetData = ({
     const errorHandlers = useRef(new Set<(error: unknown) => boolean>());
     const { navigate, externalToInternalPath, internalToExternalPath } = UseActions(false);
     const [results, setResults] = useState<
-        { data: ListType | ModifyType; response: Response } | undefined
+        { data: ListType | ModifyType; response: Response; request: string } | undefined
     >();
 
     const loading = useRef<AbortController | null>(null);
     const [refresh, setRefresh] = useState(0);
     const bodyData = serializeBody(body);
 
-    path = externalToInternalPath(path);
+    const url = path === null ? null : externalToInternalPath(path);
+    const request = JSON.stringify([url, method, bodyType, bodyData]);
+    const current =
+        url !== null && (preserve || results?.request === request) ? results : undefined;
 
     const cancel = useCallback(() => {
         loading.current?.abort("canceled");
@@ -119,6 +126,11 @@ const GetData = ({
 
         cancel();
 
+        if (url === null) {
+            setResults(undefined);
+            return;
+        }
+
         const controller = new AbortController();
         loading.current = controller;
 
@@ -127,7 +139,7 @@ const GetData = ({
 
         CrudRequester()
             .fetch({
-                url: path,
+                url,
                 method: method || Method.GET,
                 body,
                 bodyType,
@@ -145,7 +157,7 @@ const GetData = ({
                     const redirectPath =
                         redirectURL.pathname + redirectURL.search + redirectURL.hash;
 
-                    if (redirectPath !== path) {
+                    if (redirectPath !== url) {
                         navigate(internalToExternalPath(redirectPath));
                         return;
                     }
@@ -165,7 +177,7 @@ const GetData = ({
                     throw new HttpException(response.status, detail, trace);
                 }
 
-                setResults({ data, response });
+                setResults({ data, response, request });
             })
             .catch((error: unknown) => {
                 // Check this request's signal: a newer request may already be loading.
@@ -202,13 +214,13 @@ const GetData = ({
                 loading.current = null;
             }
         };
-    }, [refresh, path, bodyData, bodyType, method, cancel, throwOnError]);
+    }, [refresh, url, bodyData, bodyType, method, cancel, throwOnError]);
 
     return {
-        url: path,
-        status: results?.response.status || 0,
-        results: results?.data,
-        response: results?.response,
+        url: url ?? "",
+        status: current?.response.status || 0,
+        results: current?.data,
+        response: current?.response,
         refresh: () => {
             setRefresh((value) => value + 1);
         },
@@ -221,19 +233,21 @@ const GetDataByAction = ({
     actionRequest,
     loadOnInit = true,
     onError,
-    throwOnError = true
+    throwOnError = true,
+    preserve = true
 }: GetDataByActionRequestProps): GetDataType | null => {
     const { generateActionLink } = UseActions();
-    const path = generateActionLink(actionRequest);
+    const path = actionRequest && generateActionLink(actionRequest);
 
     return GetData({
         path,
-        method: actionRequest.method,
-        body: actionRequest.body,
-        bodyType: actionRequest.bodyType,
+        method: actionRequest?.method,
+        body: actionRequest?.body,
+        bodyType: actionRequest?.bodyType,
         loadOnInit,
         onError,
-        throwOnError
+        throwOnError,
+        preserve
     });
 };
 
