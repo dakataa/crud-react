@@ -91,14 +91,9 @@ const ModalTemplate = AsTemplate(
                 modalElement.removeEventListener("animationend", onAnimationEnd);
             };
 
-            setTimeout(
-                () => {
-                    modalElement.classList.add(...["d-block", "show"]);
-                    modalBackdropRef?.current?.classList.add("show");
-                    isShown = true;
-                },
-                animation ? 100 : 0
-            );
+            setTimeout(() => {
+                isShown = true;
+            });
 
             document.addEventListener("keydown", closeOnKeyboard);
             modalElement.addEventListener("animationstart", onAnimationStart);
@@ -175,7 +170,7 @@ const ModalTemplate = AsTemplate(
                 )}
                 <div
                     ref={modalRef}
-                    className={["modal", size && "modal-" + size, animation && animation, className]
+                    className={["modal", "d-block", "show", size && "modal-" + size, animation && animation, className]
                         .filter((v) => v)
                         .join(" ")}>
                     <div className="modal-dialog modal-dialog-centered" role="document">

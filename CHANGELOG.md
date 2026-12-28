@@ -12,6 +12,15 @@
   the previous results are cleared as soon as the request changes, instead of staying
   until the new ones arrive. The default behavior is unchanged.
 
+### Fixes
+
+- **`autoFocus` in modals.** A field with `autoFocus` now receives the focus when its
+  modal opens. Before, the browser ignored it because the modal was still hidden. The
+  modal still appears shortly after its backdrop; the delay is now part of the CSS
+  animation and can be changed with `--animation-keyframes-delay`.
+- **`onClose` after a quick close.** A modal closed within 0.1 seconds of opening now
+  calls `onClose` as well.
+
 ## 2.2.0 — 2026-12-24
 
 ### What's new

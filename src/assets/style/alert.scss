@@ -1,18 +1,21 @@
 .modal {
     --animation-keyframes: animation-open-default;
     --animation-keyframes-duration: 0.3s;
+    --animation-keyframes-delay: 0.1s;
 
     &.fade {
-        animation: animation-open-fade 0.15s ease-in-out;
+        animation: animation-open-fade 0.15s ease-in-out var(--animation-keyframes-delay) backwards;
     }
 
     &.scale,
     &.bounce,
     &.default {
-        animation: var(--animation-keyframes) var(--animation-keyframes-duration) ease-in-out;
+        animation: var(--animation-keyframes) var(--animation-keyframes-duration) ease-in-out
+            var(--animation-keyframes-delay) backwards;
     }
 
     &.close {
+        animation-delay: 0s;
         animation-direction: reverse;
         animation-duration: calc(var(--animation-keyframes-duration) / 2);
     }
@@ -80,6 +83,11 @@
     0% {
         transform: scale(0.7);
         opacity: 0;
+        clip-path: inset(50%);
+    }
+
+    1% {
+        clip-path: none;
     }
 
     45% {
@@ -99,6 +107,11 @@
 @keyframes animation-open-fade {
     0% {
         opacity: 0;
+        clip-path: inset(50%);
+    }
+
+    1% {
+        clip-path: none;
     }
     100% {
         opacity: 1;
